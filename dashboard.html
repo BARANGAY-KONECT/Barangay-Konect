@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Barangay Konect | Facility Reservation</title>
+    <link rel="stylesheet" href="css/style.css">
+
+    <script>document.documentElement.style.visibility = "hidden";</script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/algorithms.js" defer></script>
+    <script src="js/email.js" defer></script>
+    <script src="js/app.js" defer></script>
+    <script src="js/users.js" defer></script>
+    <script src="js/services.js" defer></script>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">B</div>
+            <div>
+                <h2>Barangay Konect</h2>
+                <small>Facility Reservation</small>
+            </div>
+        </div>
+
+        <nav>
+            <button class="nav-btn active" data-page="dashboard">▦ Dashboard</button>
+            <button class="nav-btn" data-page="reservations">▤ Reservations</button>
+            <button class="nav-btn" data-page="new-booking">＋ New Reservation</button>
+            <button class="nav-btn" data-page="facilities" data-roles="admin">▣ Facilities</button>
+            <button class="nav-btn" data-page="history" data-roles="admin,staff">◷ Activity History</button>
+            
+            <button class="nav-btn" data-page="users" data-roles="admin">⚿ User Accounts</button>
+        </nav>
+
+        <div class="sidebar-footer">
+            <span class="status-dot"></span>
+            System Online
+        </div>
+    </aside>
+
+    <main class="main">
+        <header class="topbar">
+            <div>
+                <h1 id="page-title">Dashboard</h1>
+                <p>Barangay facility reservation management system</p>
+            </div>
+            <div class="admin-label">
+                <span id="user-name"></span>
+                <button class="secondary-btn logout-btn" id="logout-btn">Log out</button>
+            </div>
+        </header>
+
+        <!-- DASHBOARD -->
+        <section class="page active" id="dashboard">
+            <div class="welcome">
+                <div>
+                    <h2>Welcome to Barangay Konect</h2>
+                    <p>Manage facility reservations efficiently and conveniently.</p>
+                </div>
+                <button class="primary-btn welcome-btn" onclick="navigate('new-booking')">
+                    + Create Reservation
+                </button>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span>Total Reservations</span>
+                    <h2 id="total-count">0</h2>
+                    <small>All recorded bookings</small>
+                </div>
+                <div class="stat-card">
+                    <span>Pending Requests</span>
+                    <h2 id="pending-count">0</h2>
+                    <small>Waiting for approval</small>
+                </div>
+                <div class="stat-card">
+                    <span>Approved</span>
+                    <h2 id="approved-count">0</h2>
+                    <small>Confirmed reservations</small>
+                </div>
+                <div class="stat-card">
+                    <span>Facilities</span>
+                    <h2 id="facility-count">0</h2>
+                    <small>Available facilities listed</small>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Recent Reservations</h3>
+                        <p>Latest reservation requests</p>
+                    </div>
+                    <button class="secondary-btn" onclick="navigate('reservations')">
+                        View All
+                    </button>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Booking ID</th>
+                                <th>Resident</th>
+                                <th>Facility</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dashboard-table"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- RESERVATIONS -->
+        <section class="page" id="reservations">
+            <div class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Reservation Records</h3>
+                        <p>Search, sort, approve, and manage bookings.</p>
+                    </div>
+                    <button class="primary-btn" onclick="navigate('new-booking')">
+                        + New Booking
+                    </button>
+                </div>
+
+                <div class="toolbar">
+                    <input type="search" id="search-bookings"
+                        placeholder="Search resident, facility, or booking ID...">
+
+                    <select id="sort-bookings">
+                        <option value="newest">Newest First</option>
+                        <option value="oldest">Oldest First</option>
+                        <option value="date-asc">Date: Earliest First</option>
+                        <option value="date-desc">Date: Latest First</option>
+                    </select>
+
+                    <select id="filter-status">
+                        <option value="all">All Statuses</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Approved">Approved</option>
+                        <option value="Rejected">Rejected</option>
+                        <option value="Cancelled">Cancelled</option>
+                    </select>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Booking ID</th>
+                                <th>Resident</th>
+                                <th>Facility</th>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reservation-table"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- NEW RESERVATION -->
+        <section class="page" id="new-booking">
+            <div class="panel form-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Create a Reservation</h3>
+                        <p>Enter the resident and reservation details below.</p>
+                    </div>
+                </div>
+
+                <form id="booking-form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Resident Full Name</label>
+                            <input type="text" id="resident-name"
+                                placeholder="Enter full name" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Contact Number</label>
+                            <input type="tel" id="contact-number"
+                                placeholder="Enter contact number" required>
+                        </div>
+                        
+                        <div class="form-group full-width">
+    <label>Email Address</label>
+    <input type="email" id="contact-email"
+        placeholder="Enter email address" required>
+</div>
+
+                        <div class="form-group full-width" data-roles="admin,staff">
+                            <label>Resident Username (optional)</label>
+                            <input type="text" id="booking-for-user"
+                                placeholder="Leave blank for walk-in residents without an account">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Select Facility</label>
+                            <select id="facility-select" required></select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Reservation Date</label>
+                            <input type="date" id="booking-date" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Start Time</label>
+                            <input type="time" id="start-time" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>End Time</label>
+                            <input type="time" id="end-time" required>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label>Purpose of Reservation</label>
+                            <textarea id="booking-purpose" rows="4"
+                                placeholder="Describe the purpose..." required></textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="reset" class="secondary-btn">Clear Form</button>
+                        <button type="submit" class="primary-btn">Submit Reservation</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- FACILITIES -->
+        <section class="page" id="facilities">
+            <div class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Facility Management</h3>
+                        <p>Manage the facilities available for reservation.</p>
+                    </div>
+                </div>
+
+                <form id="facility-form" class="facility-form">
+                    <input type="text" id="facility-name"
+                        placeholder="Facility name" required>
+                    <input type="text" id="facility-location"
+                        placeholder="Location" required>
+                    <input type="number" id="facility-capacity"
+                        placeholder="Capacity" min="1" required>
+                    <button type="submit" class="primary-btn">Add Facility</button>
+                </form>
+
+                <div id="facility-list" class="facility-grid"></div>
+            </div>
+        </section>
+
+        <!-- ACTIVITY HISTORY -->
+        <section class="page" id="history">
+            <div class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Activity History</h3>
+                        <p>Recent actions performed in the system.</p>
+                    </div>
+                    <button class="secondary-btn gradient-btn" id="clear-history" data-roles="admin">Clear History</button>
+                </div>
+                <div id="history-list" class="history-list"></div>
+            </div>
+        </section>
+
+        <section class="page" id="users" data-roles="admin">
+            <div class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>User Accounts</h3>
+                        <p>Approve Staff and Administrator requests, change roles, and enable or disable accounts.</p>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>Name</th><th>Username</th><th>Email</th><th>Role</th><th>Status</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody id="user-table"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            Barangay Konect · Facility Reservation Management System
+        </footer>
+    </main>
+
+    <div id="toast" class="toast"></div>
+
+    <div id="modal" class="modal" hidden>
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+            <div class="modal-head">
+                <div>
+                    <h3 id="modal-title">Booking Details</h3>
+                    <p>Full information about this reservation.</p>
+                </div>
+                <button type="button" class="modal-x" id="modal-close" aria-label="Close">&times;</button>
+            </div>
+            <dl id="modal-body" class="detail-list"></dl>
+            <div class="form-actions">
+                <button type="button" class="primary-btn" id="modal-ok">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="confirm-modal" class="modal confirm-overlay" hidden>
+        <div class="modal-card confirm-card" role="alertdialog" aria-modal="true"
+             aria-labelledby="confirm-title" aria-describedby="confirm-message">
+            <h3 id="confirm-title">Please confirm</h3>
+            <p id="confirm-message"></p>
+            <div class="form-actions">
+                <button type="button" class="secondary-btn" id="confirm-cancel">Cancel</button>
+                <button type="button" class="primary-btn" id="confirm-ok">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

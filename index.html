@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In | Barangay Konect</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/auth.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/login.js" defer></script>
+</head>
+<body>
+<div class="auth-shell">
+
+    <section class="auth-brand">
+        <div class="brand-icon">B</div>
+        <h1>BarangayKonect</h1>
+        <p>Facility Reservation Management System. Sign in to manage bookings, facilities, and requests.</p>
+        <ul>
+            <li>Secure, role-based access</li>
+            <li>Residents request, admins approve</li>
+            <li>Automatic session timeout</li>
+        </ul>
+    </section>
+
+    <section class="auth-card-wrap">
+        <div class="auth-card">
+            <h2>Welcome back</h2>
+            <p>Please sign in to continue.</p>
+
+            <div class="auth-tabs">
+                <button type="button" id="tab-login" class="active">Sign In</button>
+                <button type="button" id="tab-register">Create Account</button>
+            </div>
+
+            <form id="login-form" autocomplete="on">
+                <div class="form-group">
+                    <label for="login-role">Sign in as</label>
+                    <select id="login-role">
+                        <option value="resident">Resident</option>
+                        <option value="staff">Staff</option>
+                        <option value="admin">Administrator</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="login-username">Username or Email</label>
+                    <input type="text" id="login-username" autocomplete="username" required autofocus>
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <div class="pass-wrap">
+                        <input type="password" id="login-password" autocomplete="current-password" required>
+                        <button type="button" class="toggle-pass" data-target="login-password">Show</button>
+                    </div>
+                </div>
+                <div class="form-error" id="login-error" role="alert"></div>
+                <div class="form-success" id="login-success"></div>
+                <button type="submit" class="primary-btn">Sign In</button>
+            </form>
+
+            <form id="register-form" hidden>
+                <div class="form-group">
+                    <label for="reg-name">Full Name</label>
+                    <input type="text" id="reg-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-email">Email Address</label>
+                    <input type="email" id="reg-email" autocomplete="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-contact">Contact Number</label>
+                    <input type="tel" id="reg-contact" autocomplete="tel" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-role">Sign up as</label>
+                    <select id="reg-role">
+                        <option value="resident">Resident</option>
+                        <option value="staff">Staff</option>
+                        <option value="admin">Administrator</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="reg-username">Username</label>
+                    <input type="text" id="reg-username" autocomplete="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-password">Password</label>
+                    <div class="pass-wrap">
+                        <input type="password" id="reg-password" autocomplete="new-password" required>
+                        <button type="button" class="toggle-pass" data-target="reg-password">Show</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="reg-confirm">Confirm Password</label>
+                    <input type="password" id="reg-confirm" autocomplete="new-password" required>
+                </div>
+                <div class="form-error" id="register-error" role="alert"></div>
+                <div class="form-success" id="register-success"></div>
+                <button type="submit" class="primary-btn">Create Account</button>
+            </form>
+
+            <p class="hint">Residents can sign in right after creating an account. Staff and administrator accounts must be approved by an administrator.</p>
+        </div>
+    </section>
+
+</div>
+</body>
+</html>

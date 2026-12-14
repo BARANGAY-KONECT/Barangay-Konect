@@ -67,3 +67,8 @@
 .auth-brand {
     text-shadow: 0 0 2px #fff, 0 0 5px rgba(255, 255, 255, .95), 0 0 11px rgba(255, 255, 255, .75);
 }
+
+.brand-logo-lg {
+    width: 120px;
+    height: 120px;
+}

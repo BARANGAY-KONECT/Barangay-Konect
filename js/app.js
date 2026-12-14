@@ -18,6 +18,41 @@ const normReservation = r => ({
     createdAt: new Date(r.created_at).getTime()
 });
 
+// ---------- data structures (DSAA) ----------
+const reservationTable = new HashTable();   // Hash Table: booking id -> reservation, O(1) lookup
+let pendingQueue = new Queue();             // Queue (FIFO): pending requests, oldest first
+let slotIndex = new Map();                  // "facility|date" -> active bookings sorted by start time
+
+function rebuildStructures() {
+    reservationTable.clear();
+    reservations.forEach(r => reservationTable.set(r.id, r));
+
+    pendingQueue = new Queue();
+    reservations
+        .filter(r => r.status === "Pending")
+        .sort((a, b) => a.createdAt - b.createdAt)
+        .forEach(r => pendingQueue.enqueue(r));
+
+    slotIndex = new Map();
+    reservations
+        .filter(r => ["Pending", "Approved"].includes(r.status))
+        .forEach(r => {
+            const key = r.facilityId + "|" + r.date;
+            if (!slotIndex.has(key)) slotIndex.set(key, []);
+            slotIndex.get(key).push(r);
+        });
+    slotIndex.forEach((list, key) => slotIndex.set(key, mergeSort(list, "startTime")));   // Merge Sort
+}
+
+// Conflict detection in O(log n): binary search finds where the new booking fits
+// in the sorted list, then only its two neighbours can overlap with it.
+function hasTimeConflict(facilityId, date, start, end) {
+    const list = slotIndex.get(facilityId + "|" + date) || [];
+    const i = upperBound(list, start, "startTime");     // first booking that starts AFTER `start`
+    const before = list[i - 1], after = list[i];
+    return Boolean((before && before.endTime > start) || (after && end > after.startTime));
+}
+
 // The database (row level security) already limits residents to their own reservations.
 function visibleReservations() { return reservations; }
 
@@ -72,6 +107,7 @@ async function loadAll() {
     let i = 2;
     if (canManageBookings()) history = res[i++].data || [];
     if (me.role === "admin") allUsers = res[i].data || [];
+    rebuildStructures();
 }
 
 // ---------- navigation ----------
@@ -168,6 +204,9 @@ async function createBooking(event) {
         ownerId = owner.id;
     }
 
+    if (hasTimeConflict(facilityId, date, startTime, endTime))
+        return showToast("This facility already has a booking during that time.");
+
     const button = event.submitter;
     if (button) button.disabled = true;
     const { data, error } = await db.from("reservations").insert({
@@ -231,7 +270,7 @@ function renderReservations() {
 
 async function updateReservationStatus(id, status) {
     if (!canManageBookings()) return showToast("Only staff or the administrator can approve or reject requests.");
-    const r = reservations.find(x => x.id === id);
+    const r = reservationTable.get(id);
     if (!r) return showToast("Reservation not found.");
 
     const { data, error } = await db.from("reservations").update({ status })
@@ -283,7 +322,7 @@ function confirmDialog(message, options = {}) {
 }
 
 async function cancelReservation(id) {
-    const r = reservations.find(x => x.id === id);
+    const r = reservationTable.get(id);
     if (!r) return;
     const manager = canManageBookings();
 
@@ -319,7 +358,7 @@ async function cancelReservation(id) {
 }
 
 function showReservationDetails(id) {
-    const r = reservations.find(x => x.id === id);
+    const r = reservationTable.get(id);
     if (!r) return;
     const rows = [
         ["Booking ID", escapeHTML(r.code)], ["Status", statusBadge(r.status)],
@@ -387,7 +426,13 @@ async function deleteFacility(id) {
 function renderHistory() {
     const box = $("history-list");
     if (!box) return;
-    box.innerHTML = history.length ? history.map(h => `
+    // Stack (LIFO): push oldest first, pop newest first
+    const stack = new Stack();
+    [...history].reverse().forEach(h => stack.push(h));
+    const entries = [];
+    while (!stack.isEmpty()) entries.push(stack.pop());
+
+    box.innerHTML = entries.length ? entries.map(h => `
         <div class="history-entry">${escapeHTML(h.message)}
         <small>${escapeHTML(new Date(h.created_at).toLocaleString())}</small></div>`).join("")
         : `<p class="empty">No activity recorded yet.</p>`;

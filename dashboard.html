@@ -35,7 +35,6 @@
             <button class="nav-btn" data-page="new-booking">＋ New Reservation</button>
             <button class="nav-btn" data-page="facilities" data-roles="admin">▣ Facilities</button>
             <button class="nav-btn" data-page="history" data-roles="admin,staff">◷ Activity History</button>
-            <button class="nav-btn" data-page="dsaa" data-roles="admin,staff">⌬ DSAA</button>
             
             <button class="nav-btn" data-page="users" data-roles="admin">⚿ User Accounts</button>
         </nav>
@@ -278,77 +277,6 @@
                     <button class="secondary-btn gradient-btn" id="clear-history" data-roles="admin">Clear History</button>
                 </div>
                 <div id="history-list" class="history-list"></div>
-            </div>
-        </section>
-
-        <!-- DSAA DEMONSTRATION -->
-        <section class="page" id="dsaa" data-roles="admin,staff">
-            <div class="panel">
-                <div class="panel-heading">
-                    <div>
-                        <h3>Data Structures and Algorithms</h3>
-                        <p>Demonstration of concepts used in Barangay Konect.</p>
-                    </div>
-                </div>
-
-                <div class="concept-grid">
-                    <div class="concept-card">
-                        <h3>Array</h3>
-                        <p>Stores the facility and reservation records.</p>
-                        <code>reservations = []</code>
-                    </div>
-
-                    <div class="concept-card">
-                        <h3>Queue (FIFO)</h3>
-                        <p>Processes pending requests in first-in, first-out order.</p>
-                        <code>enqueue() / dequeue()</code>
-                    </div>
-
-                    <div class="concept-card">
-                        <h3>Hash Table</h3>
-                        <p>Finds a reservation using its unique booking ID.</p>
-                        <code>get(id)</code>
-                    </div>
-
-                    <div class="concept-card">
-                        <h3>Stack (LIFO)</h3>
-                        <p>Shows the activity history, newest first.</p>
-                        <code>push() / pop()</code>
-                    </div>
-
-                    <div class="concept-card">
-                        <h3>Binary Search</h3>
-                        <p>Searches for a booking ID in sorted reservation records.</p>
-                        <code>binarySearch()</code>
-                    </div>
-
-                    <div class="concept-card">
-                        <h3>Merge Sort</h3>
-                        <p>Sorts reservations by date.</p>
-                        <code>mergeSort()</code>
-                    </div>
-                </div>
-
-                <div class="demo-box">
-                    <h3>Algorithm Demonstration</h3>
-                    <p>Search for a reservation using its booking ID.</p>
-                    <div class="toolbar">
-                        <input type="text" id="demo-search"
-                            placeholder="Example: BK-1001">
-                        <button class="primary-btn" id="run-search">Run Binary Search</button>
-                        <button class="secondary-btn" id="run-sort">Run Merge Sort</button>
-                    </div>
-                    <pre id="algorithm-output">Algorithm results will appear here.</pre>
-                </div>
-
-                <div class="demo-box">
-                    <h3>Process Next Pending Request</h3>
-                    <p>Demonstrates FIFO queue processing.</p>
-                    <button class="primary-btn" id="process-queue">
-                        Process Next Request
-                    </button>
-                    <pre id="queue-output">Queue results will appear here.</pre>
-                </div>
             </div>
         </section>
 

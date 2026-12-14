@@ -779,3 +779,13 @@ footer {
     color: var(--text);
     opacity: .5;
 }
+
+/* ---------- logo ---------- */
+.brand-logo {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .25);
+}

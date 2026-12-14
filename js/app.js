@@ -262,6 +262,7 @@ function renderReservations() {
                 ${(isResident() && ["Pending", "Approved"].includes(r.status)) ||
                   (canManageBookings() && r.status === "Approved") ? `
                     <button class="danger-btn" data-action="cancel" data-id="${r.id}">Cancel</button>` : ""}
+                ${r.status === "Approved" ? `<button class="success-btn" data-action="pass" data-id="${r.id}">Download Pass</button>` : ""}
                 <button class="secondary-btn" data-action="details" data-id="${r.id}">View</button>
             </div></td>
         </tr>`).join("")
@@ -483,6 +484,7 @@ window.appReady = (async () => {
         if (b.dataset.action === "reject") updateReservationStatus(id, "Rejected");
         if (b.dataset.action === "cancel") cancelReservation(id);
         if (b.dataset.action === "details") showReservationDetails(id);
+        if (b.dataset.action === "pass") downloadReservationPass(id);
     });
     on("facility-list", "click", e => {
         const b = e.target.closest('button[data-action="delete-facility"]');

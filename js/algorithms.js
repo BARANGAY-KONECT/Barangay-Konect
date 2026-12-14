@@ -65,3 +65,24 @@ function merge(left, right, key) {
 
     return result.concat(left.slice(i), right.slice(j));
 }
+
+// UPPER BOUND (binary search variant)
+// Returns the index of the first item whose key is greater than the target.
+// The array must already be sorted by the selected key.
+function upperBound(array, target, key) {
+    let low = 0;
+    let high = array.length;
+    const searchValue = String(target);
+
+    while (low < high) {
+        const middle = Math.floor((low + high) / 2);
+
+        if (String(array[middle][key]) <= searchValue) {
+            low = middle + 1;
+        } else {
+            high = middle;
+        }
+    }
+
+    return low;
+}
